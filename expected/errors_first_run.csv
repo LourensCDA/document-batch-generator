@@ -1,0 +1,4 @@
+line,kind,event_id,attendee_id,message
+10,error,WS-2611-21,A-0002,event_date is not a real date in the form YYYY-MM-DD
+11,error,WS-2611-21,A-0008,attendee_name is missing
+13,error,WS-2611-21,A-0009,"attendee_name may hold only letters, spaces, apostrophes, hyphens and full stops"

@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m pytest
+      - name: Demo (crash part-way, recover, re-run changes nothing)
+        shell: bash
+        run: |
+          certificates run samples/attendees.csv --simulate-crash-after 3 && exit 1 || test $? -eq 1
+          certificates run samples/attendees.csv || test $? -eq 3
+          certificates run samples/attendees.csv || test $? -eq 3
+          test "$(ls out/certificates | wc -l)" -eq 8
